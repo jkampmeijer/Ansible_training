@@ -1,0 +1,3 @@
+---
+# vars.yml
+ansible_managed: "Let op dit is een oefening"

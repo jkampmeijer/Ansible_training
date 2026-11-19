@@ -1,0 +1,4 @@
+---
+# vars.yml
+myvar: myvar_group_vars
+markerfile: /opt/marker.txt

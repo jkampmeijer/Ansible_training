@@ -71,7 +71,7 @@
     #     group: root
     #     mode: '0777'
     #   tags: nginx
-    - name: vervang index.html met template index.html
+    - name: Vervang index.html met template index.html
       ansible.builtin.template:
         src: usr/share/nginx/index.html.j2
         dest: /usr/share/nginx/html/index.html

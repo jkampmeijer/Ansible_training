@@ -1,0 +1,20 @@
+---
+- name: Undo config change nginx
+  hosts: grp_nodes
+  gather_facts: false
+  become: true
+
+  tasks:
+    - name: Remove line server_tokens from /etc/nginx/nginx.conf
+      ansible.builtin.lineinfile:
+        path: /etc/nginx/nginx.conf
+        insertafter: 'http {'
+        line: "    server_tokens\toff;"
+        state: absent
+        backup: false     # create a backup before modifying
+      tags: nginx
+    - name: Reload nginx service to enable changed configuration
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+      tags: nginx

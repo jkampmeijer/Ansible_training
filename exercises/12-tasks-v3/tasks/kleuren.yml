@@ -1,0 +1,15 @@
+---
+# Kleuren
+- name: Kleuren
+  tags: kleuren
+  block:
+    - name: Kleuren lijst
+      ansible.builtin.debug:
+        msg: "Kleur {{ kleur.naam }} heeft rgb {{ kleur.rgb }}"
+    - name: Kleuren file
+      ansible.builtin.template:
+        src: opt/kleur.txt
+        dest: "/opt/{{ kleur.naam }}.txt"
+        owner: ansible
+        group: ansible
+        mode: '0444'

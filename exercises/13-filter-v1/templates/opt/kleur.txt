@@ -1,0 +1,3 @@
+# kleur.txt
+#
+# rgb: {{ kleur.rgb }}

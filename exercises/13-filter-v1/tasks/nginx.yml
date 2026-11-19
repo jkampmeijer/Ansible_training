@@ -1,0 +1,39 @@
+---
+- name: Nginx
+  tags: nginx
+  block:
+    - name: Install nginx
+      # dnf install nginx -y
+      ansible.builtin.dnf:
+        name: nginx
+        state: present
+        # state: absent
+        # autoremove: true
+    - name: Start service nginx, if not started
+      ansible.builtin.service:
+        name: nginx
+        state: started
+        enabled: true
+    # - name: vervang index.html
+    #   ansible.builtin.copy:
+    #     src: index.html
+    #     dest: /usr/share/nginx/html
+    #     owner: root
+    #     group: root
+    #     mode: '0777'
+    - name: Vervang index.html met template index.html
+      ansible.builtin.template:
+        src: usr/share/nginx/index.html.j2
+        dest: /usr/share/nginx/html/index.html
+        owner: root
+        group: root
+        mode: '0777'
+    - name: Add line server_tokens to /etc/nginx/nginx.conf
+      ansible.builtin.lineinfile:
+        path: /etc/nginx/nginx.conf
+        insertafter: 'http {'
+        line: "    server_tokens\toff;"
+        state: present
+      notify: Reload_nginx
+    - name: "Flush handlers"
+      ansible.builtin.meta: flush_handlers

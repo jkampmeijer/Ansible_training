@@ -1,0 +1,11 @@
+---
+# vars.yml
+myvar: myvar_group_vars
+markerfile: /opt/marker.txt
+kleuren:
+  - naam: rood
+    rgb: 100
+  - naam: blauw
+    rgb: 101
+  - naam: wit
+    rgb: 102
