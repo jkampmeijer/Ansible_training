@@ -1,0 +1,64 @@
+---
+- name: 15-app-users
+  hosts: grp_nodes
+  gather_facts: false
+  become: true
+
+  pre_tasks:
+
+  tasks:
+    - name: Collect facts
+      ansible.builtin.setup:
+      tags: facts
+
+    # nginx
+    - name: Import nginx
+      ansible.builtin.include_tasks: tasks/nginx.yml
+
+    # Create usergroups & users
+    - name: Set up the groups
+      ansible.builtin.include_tasks: tasks/group.yml
+      loop: "{{ app_groups }}"
+      loop_control:
+        loop_var: app_group
+        label: "{{ app_group.name }}"
+      when: app_group.enabled
+      tags: createusers
+    - name: Show the user groups
+      ansible.builtin.debug:
+        msg: "{{ app_groups | map(attribute='name') }}"
+      tags: createusers 
+
+    # Markerfile
+    - name: Status bestand opvragen
+      ansible.builtin.stat:
+        path: "{{ markerfile }}"
+      register: marker_stat_result
+      tags: marker
+    - name: Create markerfile
+      ansible.builtin.file:
+        path: "{{ markerfile }}"
+        state: touch
+        owner: ansible
+        group: ansible
+        mode: '0444'
+      when: not marker_stat_result.stat.exists
+      tags: marker
+    - name: Status bestand opnieuw opvragen
+      ansible.builtin.stat:
+        path: "{{ markerfile }}"
+      register: marker_stat_result
+      tags: marker
+    - name: "Fail playbook if file does not exist. File: {{ markerfile }}"
+      ansible.builtin.fail:
+        msg: "File {{ markerfile }} does not exist. exit playbook."
+      when: not marker_stat_result.stat.exists
+      tags: marker
+
+  handlers:
+    - name: Reload_nginx
+      ansible.builtin.service:
+        name: nginx
+        state: reloaded
+
+  post_tasks:

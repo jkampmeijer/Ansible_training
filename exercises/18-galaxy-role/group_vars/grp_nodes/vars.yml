@@ -1,0 +1,13 @@
+---
+# vars.yml
+nginx_vhosts:
+  - listen: "8080"
+    server_name: "workshop"
+    filename: "workshop.conf"
+    root: "/usr/share/nginx/workshop"
+  - listen: "8082"
+    server_name: "docs"
+    filename: "docs.conf"
+    root: "/usr/share/nginx/docs"
+
+nginx_remove_default_vhost: true

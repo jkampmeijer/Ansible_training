@@ -1,0 +1,19 @@
+---
+# Kleuren
+- name: Kleuren
+  tags: kleuren
+  block:
+    - name: Kleurnaam lengte
+      ansible.builtin.set_fact:
+        kleur_naam_upper: "{{ kleur.naam | upper }}"
+        kleur_naam_lengte: "{{ kleur.naam | upper | length }}"
+    - name: Kleuren lijst
+      ansible.builtin.debug:
+        msg: "Kleur {{ kleur_naam_upper }} ({{ kleur_naam_lengte }}) heeft rgb {{ kleur.rgb }}"
+    - name: Kleuren file
+      ansible.builtin.template:
+        src: opt/kleur.txt
+        dest: "/opt/{{ kleur.naam }}.txt"
+        owner: ansible
+        group: ansible
+        mode: '0444'

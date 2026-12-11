@@ -1,0 +1,67 @@
+---
+- name: 16-health report
+  hosts: all
+  become: true
+
+  pre_tasks:
+    - name: Remove report_done file
+      ansible.builtin.file:
+        path: "{{ reportdonefile }}"
+        state: absent
+      # kan hier niet (makkelijk) output afvangen en controleren.
+      # file bestaat meestal en moet dan verwijderd worden zonder dat dit als change wordt geteld
+      changed_when: false
+      tags: always
+
+  tasks:
+    - name: Get the uptime
+      ansible.builtin.command: uptime
+      register: uptime
+      changed_when: false                                                 # Changes by default always true. Command wijzigd niks aan systeem dus changed=false
+
+    # - name: Debug Get the uptime                                        # Use debug to show output, easier way is to use ansible-playbook -v
+    #   ansible.builtin.debug:
+    #     var: uptime.stout_lines
+
+    - name: Count the running processes
+      ansible.builtin.shell: set -o pipefail ps aux | wc -l             # pipeline werkt niet onder builtin.command, Linter: pipefail toevoegen
+      register: process_count
+      # changed_when: process_count.rc != 0                             # Changes by default always true, alleen true when returncode <> 0
+      changed_when: false                                               # Command wijzigd niks aan systeem dus changed=false
+
+
+    - name: Mark the report as done
+      ansible.builtin.command: touch {{ reportdonefile }}
+      register: command_result
+      changed_when: command_result.rc != 0                              # Check returncode
+
+    - name: Check the root login setting
+      ansible.builtin.command: grep ^PermitRootLogin /etc/ssh/sshd_config   # Changed grep ^PermitRootLogin (exit 1) to grep PermitRootLogin (exit 0)
+      register: root_login
+      changed_when: false
+      failed_when: root_login.rc > 1
+
+    - name: Measure the log directory
+      ansible.builtin.command: du -sh {{ log_dir }}
+      register: log_dir_size
+      changed_when: false
+
+    - name: Populate service facts
+      ansible.builtin.service_facts:
+
+    - name: Count failed services
+      ansible.builtin.set_fact:
+        failed_services: "{{ ansible_facts.services | dict2items | selectattr('value.state', 'equalto', 'failed') | list }}"
+
+    # - name: Debug failed services
+    #   ansible.builtin.debug:
+    #     msg: "Failed services: {{ failed_services }}"
+
+    - name: Show the report
+      ansible.builtin.debug:
+        msg:
+          - "Uptime: {{ uptime.stdout }}"
+          - "Processes: {{ process_count.stdout }}"
+          - "Root login: {{ root_login.stdout | default('not set', true) }}"
+          - "Log directory size: {{ log_dir_size.stdout.split() | first }}"
+          - "Failed services: {{ failed_services | length }}"

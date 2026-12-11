@@ -1,0 +1,29 @@
+---
+- name: set up webserver
+  hosts: all
+  become: true
+
+  tasks:
+    - name: Set up the web servers in a loop
+      ansible.builtin.include_role:
+        name: nginx
+      vars:
+        site_title: "{{ site.title }}"
+        http_port: "{{ site.port }}"
+        site_name: "{{ site.name }}"      
+      loop: "{{ sites }}"
+      loop_control:
+        loop_var: site
+        label: "{{ site.title }}"
+
+  # roles:
+  #   - role: nginx
+  #     vars:
+  #       site_title: Ansible workshop
+  #       http_port: 8080
+  #       site_name: ansible_workshop
+  #   - role: nginx
+  #     vars:
+  #       site_title: Ansible roles
+  #       http_port: 8082
+  #       site_name: ansible_roles

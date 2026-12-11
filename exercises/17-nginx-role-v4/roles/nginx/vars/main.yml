@@ -1,0 +1,9 @@
+---
+# Roles: nginx 
+# nginx vars file
+
+Websites:
+  - site_title: Ansible workshop
+    http_port: 8080
+  - site_title: Ansible roles
+    http_port: 8082

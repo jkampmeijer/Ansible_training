@@ -1,0 +1,33 @@
+---
+- name: Set up web server from Galaxy 
+  hosts: grp_nodes
+  become: true
+  roles:
+    - { role: geerlingguy.nginx}
+
+  tasks:
+    - name: Set up the servers homepage
+      ansible.builtin.file:
+        path: /usr/share/nginx/{{ site_name }}
+        state: directory
+        mode: "0755"
+      vars:
+        site_name: "{{ nginx_vhost.server_name }}"
+        site_title: "{{ nginx_vhost.server_name }}"
+      loop: "{{ nginx_vhosts }}"
+      loop_control:
+        loop_var: nginx_vhost
+        label: "{{ nginx_vhost.server_name }}"
+
+    - name: Set up the servers homepage
+      ansible.builtin.template:
+        src: usr/share/nginx/site/index.html.j2
+        dest: /usr/share/nginx/{{ site_name }}/index.html
+        mode: "0644"
+      vars:
+        site_name: "{{ nginx_vhost.server_name }}"
+        site_title: "{{ nginx_vhost.server_name }}"
+      loop: "{{ nginx_vhosts }}"
+      loop_control:
+        loop_var: nginx_vhost
+        label: "{{ nginx_vhost.server_name }}"

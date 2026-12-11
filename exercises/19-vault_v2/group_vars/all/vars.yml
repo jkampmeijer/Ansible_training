@@ -1,0 +1,39 @@
+---
+ansible_become_password: !vault |
+          $ANSIBLE_VAULT;1.1;AES256
+          39376333313236623362343434623665356435356632393331386561623031643636353663383434
+          3131393632333138333838356233653231353332313761370a343531656263373835326539623761
+          63616366633239376634646666366132376561656565303464663836396363633639346531643934
+          6430333834366434330a643734316663386163396262646533666534373162663433363437333930
+          3432
+
+app_groups:
+  - name: developers
+    enabled: true
+    base_uid: 2000
+    users:
+      - name: alice
+        db_password: "{{ vault_alice_db_password }}"
+      - name: bob
+        db_password: "{{ vault_bob_db_password }}"
+  - name: analysts
+    enabled: true
+    base_uid: 3000
+    users:
+      - name: carol
+        db_password: "{{ vault_carol_db_password }}"
+      - name: dave
+  - name: operations
+    enabled: true
+    base_uid: 4000
+    users:
+      - name: erin
+        db_password: "{{ vault_erin_db_password }}"
+  - name: interns
+    enabled: false
+    base_uid: 5000
+    users:
+      - name: frank
+        db_password: "{{ vault_frank_db_password }}"
+      - name: grace
+        db_password: "{{ vault_grace_db_password }}"

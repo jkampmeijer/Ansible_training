@@ -1,0 +1,12 @@
+---
+- name: Set up the web server
+  hosts: all
+  roles: 
+    - nginx
+  become: true
+  vars:
+    http_port: 8080
+    site_title: Ansible workshop
+
+    
+

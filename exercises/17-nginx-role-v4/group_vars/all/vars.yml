@@ -1,0 +1,11 @@
+---
+ansible_become_password: ansible
+
+sites:
+  - title: Ansible workshop
+    port: 8080
+    name: ansible_workshop
+  - title: Ansible roles
+    port: 8082
+    name: ansible_roles
+

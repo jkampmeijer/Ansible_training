@@ -1,0 +1,8 @@
+---
+# Tasks role: nginx
+- name: Install nginx
+  ansible.builtin.include_tasks: tasks/install.yml
+- name: Set up the site
+  ansible.builtin.include_tasks: tasks/configure.yml
+- name: Start nginx
+  ansible.builtin.include_tasks: tasks/service.yml

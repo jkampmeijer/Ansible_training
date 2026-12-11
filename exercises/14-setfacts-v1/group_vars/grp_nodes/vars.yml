@@ -2,6 +2,7 @@
 # vars.yml
 myvar: myvar_group_vars
 markerfile: /opt/marker.txt
+reportdonefile: /tmp/report_done
 kleuren:
   - naam: rood
     rgb: 100

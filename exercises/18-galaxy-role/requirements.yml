@@ -1,0 +1,5 @@
+---
+# requirements.yml
+roles:
+  - name: geerlingguy.nginx
+    version: 3.3.1

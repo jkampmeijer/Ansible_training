@@ -1,5 +1,5 @@
 ---
-- name: Loop v2
+- name: 14-setfacts-v1
   hosts: grp_nodes
   gather_facts: false
   become: true
